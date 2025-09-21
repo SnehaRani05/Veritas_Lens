@@ -188,13 +188,12 @@
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 grid place-items-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="18" height="14" rx="2" stroke="#2dd4bf" stroke-width="2"/>
-                <path d="M8 21h8" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+                <path d="M6 12l4 4 8-8" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </div>
-            <h3 class="font-bold text-lg">Image Forensics</h3>
+            <h3 class="font-bold text-lg">Source Cross-Checks</h3>
           </div>
-          <p class="mt-3 text-slate-300">Detects AI-generated or manipulated imagery with explainable cues.</p>
+          <p class="mt-3 text-slate-300">Quickly compares claims against reputable outlets and primary sources.</p>
         </div>
 
         <div class="p-6 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-white/20 transition">
@@ -276,7 +275,7 @@
     <div class="max-w-7xl mx-auto px-6 py-16 md:py-24">
       <div class="max-w-3xl">
         <h2 class="text-3xl md:text-4xl font-extrabold">Try the interactive demo</h2>
-        <p class="mt-3 text-slate-200/90">This simulation uses fixed sample outcomes to show how Veritas Lens presents results.</p>
+        <p class="mt-3 text-slate-200/90">This simulation uses fixed sample outcomes to show how Veritas Lens presents results. After you analyze a URL, you’ll see a 0–100 credibility score with a label, bias and emotional language levels with short notes, plus Quick Summary, Related Analysis, Recommendations, Key Issues, All Insights, and concise Evidence Highlights.</p>
       </div>
 
       <div class="mt-8 grid lg:grid-cols-2 gap-8 items-start">
@@ -335,6 +334,7 @@
             <div>
               <h3 class="text-xl font-extrabold">Analysis results</h3>
               <p id="resultUrl" class="text-sm text-slate-300/90 mt-1 break-all"></p>
+              <p id="summaryLine" class="text-sm text-slate-200/90 mt-2"></p>
             </div>
             <button id="resetBtn" type="button" class="text-slate-200/90 hover:text-white inline-flex items-center gap-2 border border-white/10 px-3 py-1.5 rounded-lg transition">
               Reset
@@ -383,21 +383,34 @@
             </div>
           </div>
 
-          <!-- Image Forensics Alert -->
-          <div id="imageAlert" class="hidden mt-6 p-5 rounded-xl border border-rose-400/40 bg-rose-500/10">
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg grid place-items-center bg-rose-500/20 border border-rose-400/40">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-rose-300">
-                  <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2"/>
-                </svg>
-              </div>
-              <div>
-                <div class="font-bold text-rose-300">Possible AI-generated image detected</div>
-                <p id="imageNote" class="mt-1 text-sm text-rose-100/90">
-                  The primary image shows hallmarks of synthetic generation (texture artifacts and inconsistent lighting).
-                </p>
-              </div>
+          <!-- Quick Summary -->
+          <div class="mt-6 p-5 rounded-xl bg-slate-900/60 border border-white/10">
+            <div class="flex items-center gap-2 text-slate-200 font-semibold">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h16M4 17h10" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Quick Summary
+            </div>
+            <p id="quickSummary" class="mt-3 text-sm text-slate-300"></p>
+          </div>
+
+          <!-- Related Analysis / Recommendations / Key Issues / All Insights -->
+          <div class="mt-6 grid md:grid-cols-2 gap-6">
+            <div class="p-5 rounded-xl bg-slate-900/60 border border-white/10">
+              <div class="font-semibold text-slate-100">Related Analysis</div>
+              <ul id="relatedList" class="mt-3 grid gap-2 text-sm text-slate-300"></ul>
+            </div>
+            <div class="p-5 rounded-xl bg-slate-900/60 border border-white/10">
+              <div class="font-semibold text-slate-100">Recommendations</div>
+              <ul id="recsList" class="mt-3 grid gap-2 text-sm text-slate-300"></ul>
+            </div>
+            <div class="p-5 rounded-xl bg-slate-900/60 border border-white/10">
+              <div class="font-semibold text-slate-100">Key Issues</div>
+              <ul id="issuesList" class="mt-3 grid gap-2 text-sm text-rose-200"></ul>
+            </div>
+            <div class="p-5 rounded-xl bg-slate-900/60 border border-white/10">
+              <div class="font-semibold text-slate-100">All Insights</div>
+              <ul id="insightsList" class="mt-3 grid gap-2 text-sm text-slate-300"></ul>
             </div>
           </div>
 
@@ -410,6 +423,28 @@
               Evidence highlights
             </div>
             <ul id="evidenceList" class="mt-3 grid gap-2 text-sm text-slate-300"></ul>
+          </div>
+
+          <!-- Results explained -->
+          <div class="mt-6 p-5 rounded-xl bg-slate-900/60 border border-white/10">
+            <div class="font-semibold text-slate-100">What these results mean</div>
+            <div class="mt-3 grid sm:grid-cols-2 gap-4 text-sm text-slate-300">
+              <div>
+                <div class="font-semibold text-slate-200 mb-1">Credibility score</div>
+                <ul class="space-y-1">
+                  <li><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-2"></span>75–100: likely reliable overall</li>
+                  <li><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-2"></span>50–74: mixed signals; read critically</li>
+                  <li><span class="inline-block w-2 h-2 rounded-full bg-rose-400 mr-2"></span>0–49: low credibility; verify elsewhere</li>
+                </ul>
+              </div>
+              <div>
+                <div class="font-semibold text-slate-200 mb-1">Bias & emotional language</div>
+                <ul class="space-y-1">
+                  <li>Bias Low/Moderate/High indicates how one-sided the framing is.</li>
+                  <li>Emotion Mild/Elevated/High reflects the intensity of charged wording.</li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           <!-- Actions -->
@@ -469,6 +504,7 @@
     const progress = $('#progress');
     const resultsCard = $('#resultsCard');
     const resultUrl = $('#resultUrl');
+    const summaryLine = $('#summaryLine');
     const scoreArc = $('#scoreArc');
     const scoreValue = $('#scoreValue');
     const scoreLabel = $('#scoreLabel');
@@ -476,9 +512,12 @@
     const emotionBadge = $('#emotionBadge');
     const biasNote = $('#biasNote');
     const emotionNote = $('#emotionNote');
-    const imageAlert = $('#imageAlert');
-    const imageNote = $('#imageNote');
     const evidenceList = $('#evidenceList');
+    const quickSummary = $('#quickSummary');
+    const relatedList = $('#relatedList');
+    const recsList = $('#recsList');
+    const issuesList = $('#issuesList');
+    const insightsList = $('#insightsList');
     const resetBtn = $('#resetBtn');
     const copySummaryBtn = $('#copySummaryBtn');
     const downloadBtn = $('#downloadBtn');
@@ -492,11 +531,26 @@
         label: 'Generally Reliable',
         bias: { level: 'Low', color: 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300', note: 'Language balanced with multiple viewpoints.' },
         emotion: { level: 'Mild', color: 'border-amber-400/40 bg-amber-500/10 text-amber-300', note: 'Occasional emphasis without manipulative tone.' },
-        image: null,
         evidence: [
           'Cites primary sources and named experts',
           'Consistent data across paragraphs',
           'No sensational headlines detected'
+        ],
+        quick: 'High credibility with balanced wording; minor emphasis present.',
+        related: [
+          'Similar topic covered by reputable outlet A (agreement)',
+          'Fact-check article notes nuance on a sub-claim'
+        ],
+        recs: [
+          'Skim linked sources to verify key data',
+          'Note small differences in wording across outlets'
+        ],
+        issues: [
+          'Intro paragraph could better separate facts vs. commentary'
+        ],
+        insights: [
+          'Score reflects multiple named sources and consistent figures',
+          'Low bias indicated by balanced quotes from both sides'
         ]
       },
       {
@@ -506,11 +560,27 @@
         label: 'Mixed Signals',
         bias: { level: 'Moderate', color: 'border-amber-400/40 bg-amber-500/10 text-amber-300', note: 'One-sided framing with limited counterpoints.' },
         emotion: { level: 'Elevated', color: 'border-rose-400/40 bg-rose-500/10 text-rose-300', note: 'Frequent charged adjectives and alarming phrasing.' },
-        image: null,
         evidence: [
           'Unclear attribution for several claims',
           'Quotes lack verifiable context',
           'Headline overstates certainty vs. body text'
+        ],
+        quick: 'Mixed reliability; language leans emotional and one-sided.',
+        related: [
+          'Public statement from subject organization (partial contradiction)',
+          'Coverage by outlet B adds missing context'
+        ],
+        recs: [
+          'Look for primary documents before sharing',
+          'Search for independent corroboration of key claims'
+        ],
+        issues: [
+          'Headline framing stronger than supporting evidence',
+          'Missing citations for two statistics'
+        ],
+        insights: [
+          'Score reduced by lack of attribution and elevated emotion',
+          'Bias flagged due to limited counter-arguments'
         ]
       },
       {
@@ -520,11 +590,27 @@
         label: 'Low Credibility',
         bias: { level: 'High', color: 'border-rose-400/40 bg-rose-500/10 text-rose-300', note: 'Strong partisan language and dismissive tone.' },
         emotion: { level: 'High', color: 'border-rose-400/40 bg-rose-500/10 text-rose-300', note: 'Heavy use of outrage and fear amplifiers.' },
-        image: { note: 'Face details exhibit pattern noise; reflections and hands inconsistent with physics.' },
         evidence: [
           'No links to original datasets',
           'Anonymous sources without substantiation',
           'Contradicted by multiple reputable outlets'
+        ],
+        quick: 'Low credibility; strong bias and high emotional language.',
+        related: [
+          'Independent fact-check disputes core claim',
+          'Multiple outlets report contradictory evidence'
+        ],
+        recs: [
+          'Do not share until verified',
+          'Seek primary sources and expert commentary'
+        ],
+        issues: [
+          'No primary sources cited',
+          'Strong partisan framing'
+        ],
+        insights: [
+          'Score penalized by contradictions with reputable outlets',
+          'Emotion and bias levels indicate persuasive, not informative, intent'
         ]
       }
     ];
@@ -536,11 +622,25 @@
       label: 'Reasonably Credible',
       bias: { level: 'Low', color: 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300', note: 'Minor leaning detected but largely neutral wording.' },
       emotion: { level: 'Moderate', color: 'border-amber-400/40 bg-amber-500/10 text-amber-300', note: 'Some persuasive language in the introduction.' },
-      image: null,
       evidence: [
         'At least two named sources cited',
         'Numbers consistent across sections',
         'Editorial tone mostly descriptive'
+      ],
+      quick: 'Reasonably credible overall with some persuasive language.',
+      related: [
+        'Other outlets report similar facts with softer framing'
+      ],
+      recs: [
+        'Cross-check figures with original source',
+        'Watch for persuasive framing in the intro'
+      ],
+      issues: [
+        'A few claims lack direct links'
+      ],
+      insights: [
+        'Score driven by consistent numbers and named sources',
+        'Moderate emotion reduces confidence slightly'
       ]
     });
 
@@ -602,13 +702,75 @@
       setBadge(emotionBadge, data.emotion.level, data.emotion.color);
       emotionNote.textContent = data.emotion.note;
 
-      // Image alert
-      if (data.image) {
-        imageNote.textContent = data.image.note;
-        imageAlert.classList.remove('hidden');
-      } else {
-        imageAlert.classList.add('hidden');
-      }
+      // Summary line for quick read
+      summaryLine.textContent = 'Overall: ' + data.label + ' · Bias: ' + data.bias.level + ' · Emotion: ' + data.emotion.level;
+
+      // Quick summary
+      quickSummary.textContent = data.quick || '';
+
+      // Related analysis
+      relatedList.innerHTML = '';
+      (data.related || []).forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2';
+        li.textContent = item;
+        li.style.opacity = '0';
+        li.style.transform = 'translateY(6px)';
+        relatedList.appendChild(li);
+        setTimeout(() => {
+          li.style.transition = 'opacity .35s ease, transform .35s ease';
+          li.style.opacity = '1';
+          li.style.transform = 'translateY(0)';
+        }, 60 * (idx + 1));
+      });
+
+      // Recommendations
+      recsList.innerHTML = '';
+      (data.recs || []).forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2';
+        li.textContent = item;
+        li.style.opacity = '0';
+        li.style.transform = 'translateY(6px)';
+        recsList.appendChild(li);
+        setTimeout(() => {
+          li.style.transition = 'opacity .35s ease, transform .35s ease';
+          li.style.opacity = '1';
+          li.style.transform = 'translateY(0)';
+        }, 60 * (idx + 1));
+      });
+
+      // Key issues
+      issuesList.innerHTML = '';
+      (data.issues || []).forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2';
+        li.textContent = item;
+        li.style.opacity = '0';
+        li.style.transform = 'translateY(6px)';
+        issuesList.appendChild(li);
+        setTimeout(() => {
+          li.style.transition = 'opacity .35s ease, transform .35s ease';
+          li.style.opacity = '1';
+          li.style.transform = 'translateY(0)';
+        }, 60 * (idx + 1));
+      });
+
+      // All insights
+      insightsList.innerHTML = '';
+      (data.insights || []).forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2';
+        li.textContent = item;
+        li.style.opacity = '0';
+        li.style.transform = 'translateY(6px)';
+        insightsList.appendChild(li);
+        setTimeout(() => {
+          li.style.transition = 'opacity .35s ease, transform .35s ease';
+          li.style.opacity = '1';
+          li.style.transform = 'translateY(0)';
+        }, 60 * (idx + 1));
+      });
 
       // Evidence
       evidenceList.innerHTML = '';
@@ -642,11 +804,16 @@
       scoreArc.setAttribute('stroke', '#2dd4bf');
       scoreValue.textContent = '0';
       scoreLabel.textContent = '—';
+      summaryLine.textContent = '';
       setBadge(biasBadge, '—', 'border-white/15 text-slate-200');
       setBadge(emotionBadge, '—', 'border-white/15 text-slate-200');
       biasNote.textContent = '—';
       emotionNote.textContent = '—';
-      imageAlert.classList.add('hidden');
+      quickSummary.textContent = '';
+      relatedList.innerHTML = '';
+      recsList.innerHTML = '';
+      issuesList.innerHTML = '';
+      insightsList.innerHTML = '';
       evidenceList.innerHTML = '';
     }
 
@@ -726,12 +893,33 @@
       lines.push('');
       lines.push('Bias: ' + (biasBadge.textContent || '-') + ' — ' + (biasNote.textContent || '-'));
       lines.push('Emotional Language: ' + (emotionBadge.textContent || '-') + ' — ' + (emotionNote.textContent || '-'));
-      if (!imageAlert.classList.contains('hidden')) {
-        lines.push('Image Forensics: Possible AI-generated image');
-        lines.push('Notes: ' + (imageNote.textContent || ''));
-      } else {
-        lines.push('Image Forensics: No critical issues detected');
-      }
+      lines.push('');
+      lines.push('Quick Summary: ' + (quickSummary.textContent || ''));
+
+      lines.push('');
+      lines.push('Related Analysis:');
+      $$('#relatedList li').forEach((li, i) => {
+        lines.push('  ' + (i + 1) + '. ' + li.textContent);
+      });
+
+      lines.push('');
+      lines.push('Recommendations:');
+      $$('#recsList li').forEach((li, i) => {
+        lines.push('  ' + (i + 1) + '. ' + li.textContent);
+      });
+
+      lines.push('');
+      lines.push('Key Issues:');
+      $$('#issuesList li').forEach((li, i) => {
+        lines.push('  ' + (i + 1) + '. ' + li.textContent);
+      });
+
+      lines.push('');
+      lines.push('All Insights:');
+      $$('#insightsList li').forEach((li, i) => {
+        lines.push('  ' + (i + 1) + '. ' + li.textContent);
+      });
+
       lines.push('');
       lines.push('Evidence Highlights:');
       $$('#evidenceList li').forEach((li, i) => {
@@ -758,5 +946,5 @@
       }, 1300);
     }
   </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98215fb5057f7a19',t:'MTc1ODM3MTg0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98296c4fb2077a1c',t:'MTc1ODQ1NjI0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
